@@ -1,6 +1,19 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/presenter.gd" id="1_opener"]
+[ext_resource type="Script" path="res://scripts/flipbook.gd" id="2_flip"]
+[ext_resource type="Script" path="res://scripts/overlay.gd" id="3_overlay"]
+[ext_resource type="Texture2D" path="res://assets/pixelfrog_pixel_adventure_1/backdrop_purple.png" id="4_back"]
+[ext_resource type="Texture2D" path="res://assets/pixelfrog_pixel_adventure_1/terrain_16.png" id="5_terrain"]
+[ext_resource type="Texture2D" path="res://assets/pixelfrog_pixel_adventure_1/spikes_idle.png" id="6_spikes"]
+[ext_resource type="Texture2D" path="res://assets/pixelfrog_pixel_adventure_1/flag_pole.png" id="7_pole"]
+[ext_resource type="Texture2D" path="res://assets/pixelfrog_pixel_adventure_1/frog_idle.png" id="8_frog"]
+[ext_resource type="Texture2D" path="res://assets/pixelfrog_pixel_adventure_1/dust_particle.png" id="9_dust"]
+[ext_resource type="AudioStream" path="res://assets/pixelboy_ninja_adventure/leap.wav" id="10_leap"]
+[ext_resource type="AudioStream" path="res://assets/pixelboy_ninja_adventure/spike_hit.wav" id="11_hit"]
+[ext_resource type="AudioStream" path="res://assets/pixelboy_ninja_adventure/goal_refused.wav" id="12_refuse"]
+[ext_resource type="AudioStream" path="res://assets/pixelboy_ninja_adventure/goal_reached.wav" id="13_goal"]
+[ext_resource type="FontFile" path="res://assets/font_m5x7/m5x7.ttf" id="14_font"]
 
 [sub_resource type="RectangleShape2D" id="R1"]
 size = Vector2(800, 40)
@@ -11,48 +24,260 @@ size = Vector2(40, 40)
 [sub_resource type="RectangleShape2D" id="R4"]
 size = Vector2(24, 32)
 
+[sub_resource type="Gradient" id="ConfettiTints"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8)
+colors = PackedColorArray(0.68, 0.25, 0.87, 1, 0.4, 0.85, 1, 1, 1, 0.9, 0.4, 1, 1, 0.5, 0.6, 1, 0.6, 0.95, 0.5, 1)
+
+[sub_resource type="Gradient" id="DustFade"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="Theme" id="HubTheme"]
+default_font = ExtResource("14_font")
+default_font_size = 32
+Label/colors/font_color = Color(1, 1, 1, 1)
+Label/colors/font_outline_color = Color(0.137, 0.11, 0.216, 1)
+Label/constants/outline_size = 10
+
+[sub_resource type="StyleBoxFlat" id="TagBox"]
+bg_color = Color(0.137, 0.11, 0.216, 0.85)
+border_width_bottom = 4
+border_color = Color(0.678, 0.255, 0.871, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 4.0
+
 [node name="Opener" type="Node2D"]
 script = ExtResource("1_opener")
+
+[node name="Backdrop" type="Sprite2D" parent="."]
+self_modulate = Color(0.62, 0.56, 0.78, 1)
+texture_repeat = 2
+position = Vector2(320, 180)
+texture = ExtResource("4_back")
+region_enabled = true
+region_rect = Rect2(0, 0, 960, 640)
+
 [node name="SheetLens" type="Camera2D" parent="."]
 position = Vector2(320, 180)
+zoom = Vector2(2, 2)
+
 [node name="Ground" type="StaticBody2D" parent="."]
 position = Vector2(320, 280)
 [node name="GroundHit" type="CollisionShape2D" parent="Ground"]
 shape = SubResource("R1")
-[node name="GroundTint" type="Polygon2D" parent="Ground"]
-polygon = PackedVector2Array(-400, -20, 400, -20, 400, 20, -400, 20)
-color = Color(0.3, 0.3, 0.35, 1)
+[node name="GroundLook" type="NinePatchRect" parent="Ground"]
+offset_left = -400.0
+offset_top = -20.0
+offset_right = 400.0
+offset_bottom = 124.0
+mouse_filter = 2
+texture = ExtResource("5_terrain")
+region_rect = Rect2(96, 0, 48, 48)
+patch_margin_left = 16
+patch_margin_top = 16
+patch_margin_right = 16
+patch_margin_bottom = 16
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
 [node name="Step" type="StaticBody2D" parent="."]
 position = Vector2(360, 200)
 [node name="StepHit" type="CollisionShape2D" parent="Step"]
 shape = SubResource("R2")
-[node name="StepTint" type="Polygon2D" parent="Step"]
-polygon = PackedVector2Array(-80, -12, 80, -12, 80, 12, -80, 12)
-color = Color(0.35, 0.38, 0.42, 1)
+[node name="StepLook" type="NinePatchRect" parent="Step"]
+offset_left = -80.0
+offset_top = -12.0
+offset_right = 80.0
+offset_bottom = 12.0
+mouse_filter = 2
+texture = ExtResource("5_terrain")
+region_rect = Rect2(96, 0, 48, 48)
+patch_margin_left = 16
+patch_margin_top = 16
+patch_margin_right = 16
+patch_margin_bottom = 8
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
 [node name="HazardStrip" type="Area2D" parent="."]
 position = Vector2(220, 240)
 [node name="HazardHit" type="CollisionShape2D" parent="HazardStrip"]
 shape = SubResource("R3")
-[node name="HazardTint" type="ColorRect" parent="."]
-offset_left = 200
-offset_top = 220
-offset_right = 240
-offset_bottom = 260
-color = Color(0.8, 0.2, 0.2, 1)
+[node name="HazardLook" type="Sprite2D" parent="HazardStrip"]
+texture_repeat = 2
+position = Vector2(0, 12)
+texture = ExtResource("6_spikes")
+region_enabled = true
+region_rect = Rect2(0, 0, 48, 16)
+
 [node name="GoalStrip" type="Area2D" parent="."]
 position = Vector2(520, 220)
 [node name="GoalHit" type="CollisionShape2D" parent="GoalStrip"]
 shape = SubResource("R3")
-[node name="GoalTint" type="ColorRect" parent="."]
-offset_left = 500
-offset_top = 200
-offset_right = 540
-offset_bottom = 240
-color = Color(0.2, 0.7, 0.3, 1)
+[node name="GoalLook" type="Sprite2D" parent="GoalStrip"]
+position = Vector2(14, 8)
+texture = ExtResource("7_pole")
+script = ExtResource("2_flip")
+[node name="Cheer" type="CPUParticles2D" parent="GoalStrip"]
+position = Vector2(0, -20)
+emitting = false
+amount = 40
+lifetime = 1.2
+one_shot = true
+explosiveness = 1.0
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, 300)
+initial_velocity_min = 90.0
+initial_velocity_max = 180.0
+angular_velocity_min = -360.0
+angular_velocity_max = 360.0
+scale_amount_min = 3.0
+scale_amount_max = 5.0
+color_initial_ramp = SubResource("ConfettiTints")
+
 [node name="Runner" type="CharacterBody2D" parent="."]
 position = Vector2(80, 220)
 [node name="RunnerHit" type="CollisionShape2D" parent="Runner"]
+position = Vector2(0, -16)
 shape = SubResource("R4")
-[node name="RunnerTint" type="Polygon2D" parent="Runner"]
-polygon = PackedVector2Array(-12, -32, 12, -32, 12, 0, -12, 0)
-color = Color(0.9, 0.9, 0.95, 1)
+[node name="RunnerLook" type="Sprite2D" parent="Runner"]
+texture = ExtResource("8_frog")
+offset = Vector2(0, -16)
+hframes = 11
+script = ExtResource("2_flip")
+[node name="DustPuff" type="CPUParticles2D" parent="Runner"]
+emitting = false
+amount = 6
+lifetime = 0.4
+one_shot = true
+explosiveness = 1.0
+texture = ExtResource("9_dust")
+emission_shape = 3
+emission_rect_extents = Vector2(8, 1)
+direction = Vector2(0, -1)
+spread = 80.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 15.0
+initial_velocity_max = 35.0
+scale_amount_min = 0.3
+scale_amount_max = 0.5
+color_ramp = SubResource("DustFade")
+
+[node name="Sounds" type="Node" parent="."]
+[node name="LeapSound" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("10_leap")
+volume_db = -14.0
+[node name="SpikeSound" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("11_hit")
+volume_db = -12.0
+[node name="RefuseSound" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("12_refuse")
+volume_db = -12.0
+[node name="GoalSound" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("13_goal")
+volume_db = -10.0
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+process_mode = 3
+script = ExtResource("3_overlay")
+[node name="Frame" type="Control" parent="Overlay"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("HubTheme")
+[node name="TitleTag" type="Label" parent="Overlay/Frame"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = 72.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.86, 0.6, 1, 1)
+theme_override_font_sizes/font_size = 48
+theme_override_styles/normal = SubResource("TagBox")
+text = "PLATFORMER"
+horizontal_alignment = 1
+[node name="Notice" type="Label" parent="Overlay/Frame"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 150.0
+offset_bottom = 200.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+[node name="HintLine" type="Label" parent="Overlay/Frame"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -56.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.92, 0.88, 1, 1)
+text = "A / D walk     Space leap     Esc pause     Reach the flag, not while on spikes"
+horizontal_alignment = 1
+[node name="PauseVeil" type="ColorRect" parent="Overlay/Frame"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.137, 0.11, 0.216, 0.92)
+[node name="PausedWord" type="Label" parent="Overlay/Frame/PauseVeil"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.86, 0.6, 1, 1)
+theme_override_font_sizes/font_size = 96
+text = "PAUSED"
+horizontal_alignment = 1
+vertical_alignment = 1
+[node name="PausedHint" type="Label" parent="Overlay/Frame/PauseVeil"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 70.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Esc or Start resumes"
+horizontal_alignment = 1
+vertical_alignment = 1
+[node name="MadeWith" type="Label" parent="Overlay/Frame/PauseVeil"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -64.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.68, 0.25, 0.87, 1)
+text = "Made with Blazium"
+horizontal_alignment = 1

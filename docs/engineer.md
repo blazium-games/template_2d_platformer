@@ -10,12 +10,15 @@ This is a starter, not a full game. The opener stays the main scene. The follow-
 - scenes/span.tscn is the follow-on scene.
 - scripts/rules.gd holds the loop and the reject. Autowork tests this file. It does not need a window.
 - scripts/presenter.gd reads input and calls the rules. It looks up nodes in the scene.
+- scripts/overlay.gd shows the HUD notices and pause veil; scripts/flipbook.gd steps through sprite strips. Presentation only: neither one decides a rule.
+- assets/ holds the CC0 art, sounds, and font. assets/CREDITS.md lists them.
 - autoload/boot_guard.gd checks the input map, clamps volume to 0..1, and pauses on halt.
 - autoload/launch_events.gd sends session_start, boot_ok, first_input, session_end, and quit only after app_id and build_id are both set.
 - mcp/register.gd registers the game MCP tools.
 - tests/gdscript holds the Autowork tests.
 - tools/check_names.py fails if a gameplay declaration matches the source template.
 - docs/crash-reporting.md explains the sidecar.
+- tools/capture/capture.tscn and demo_driver.gd play a scripted demo through the real input actions and print a CHECK line per rule.
 
 ## Extend
 

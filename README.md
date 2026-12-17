@@ -1,8 +1,44 @@
 # Platformer
 
-Run and jump one level. The goal does not count while the runner still overlaps the hazard.
+![2D Platformer](https://raw.githubusercontent.com/blazium-games/template_2d_platformer/master/docs/media/header.png)
+
+![2D Platformer screenshot](https://raw.githubusercontent.com/blazium-games/template_2d_platformer/master/docs/media/screenshot.png)
+
+[Watch the preview (MP4)](https://github.com/blazium-games/template_2d_platformer/blob/master/docs/media/preview.mp4)
+
+Run and jump one level as the Ninja Frog. The goal flag does not count while the runner still overlaps the spikes.
 
 Follow-on scene: `scenes/span.tscn`.
+
+## What you get
+
+- One small level in CC0 pixel art: a grass ground strip, a ledge, a row of spikes (the hazard), and a checkpoint flag (the goal).
+- An animated runner (idle, run, rise, fall, hit), dust puffs and squash on take-off and landing, a gentle screen shake on hits, and confetti when the flag rises.
+- On-screen notices for every rule: stepping on the spikes, a refused goal, and a counted goal. Quiet sound effects for leap, spike hit, refusal, and goal.
+- A pixel-font HUD and pause screen in the Hub colours, with a "Made with Blazium" line.
+- A runner with walking, one leap per jump, and a short coyote hop just after you walk off an edge.
+- A rule file that refuses the goal while the runner overlaps the hazard, with Autowork tests for it.
+- A follow-on scene, `scenes/span.tscn`, that opens once the goal counts.
+- Pause on Escape, volume clamping, input map checks, and opt-in launch events.
+
+## How to play
+
+- A and D (or the left stick) walk left and right.
+- Space (or the south gamepad button) leaps.
+- Escape (or Start) pauses and resumes.
+- Walk into the flag to raise it and move on to the follow-on scene. While you touch the spikes the flag refuses you.
+
+W, S, and the primary action (F, left click, or the west gamepad button) are in the input map, but this level does not use them yet.
+
+## Where to start editing
+
+- `scripts/rules.gd` holds the rules: hazard, goal, coyote hop, and when the next scene may open.
+- `scripts/presenter.gd` reads input, moves the runner, and calls the rules.
+- `scenes/opener.tscn` is the level layout. `scenes/span.tscn` is the follow-on scene.
+- `scripts/overlay.gd` shows the HUD notices and the pause screen. `scripts/flipbook.gd` plays the sprite strips.
+- `assets/` holds the art, sounds, and font. Pixel art uses nearest filtering (project setting `rendering/textures/canvas_textures/default_texture_filter`).
+- `tests/gdscript/test_loop.gd` holds the rule tests.
+- `tools/capture/capture.tscn` plays a scripted demo of the loop and prints one CHECK line per rule. It made the preview video.
 
 ## Open
 
@@ -27,7 +63,15 @@ blazium --headless --path . -s res://run_tests.gd
 python tools/check_names.py
 ```
 
-Exit code 0 on both is the pass. Crash reporting is in [docs/crash-reporting.md](docs/crash-reporting.md). How to extend this starter is in [docs/engineer.md](docs/engineer.md).
+Exit code 0 on both is the pass. The engine can abort on shutdown after Autowork prints its summary. In that case a clean `Autowork done: ... fail=0` line is the pass.
+
+To watch the loop play itself and check each rule:
+
+```text
+blazium --path . res://tools/capture/capture.tscn
+```
+
+It ends with `DEMO done: pass=6 fail=0`. Set `DEMO_NO_CAPTIONS=1` to record it without captions. Crash reporting is in [docs/crash-reporting.md](docs/crash-reporting.md). How to extend this starter is in [docs/engineer.md](docs/engineer.md).
 
 Game MCP tools: `read_plat2d, reset_plat2d, set_halt, exercise_plat2d`. `exercise_*` calls one public rule method. Pass `action` and an `args` array. It is not eval. Headless Autowork does not start MCP unless you also pass `--enable-mcp`.
 
@@ -38,6 +82,14 @@ Game MCP tools: `read_plat2d, reset_plat2d, set_halt, exercise_plat2d`. `exercis
 ## Blazium Games
 
 [Blazium Games](https://blazium.games) is a separate store, operated by Divine Games, Inc. It is the platform for playing and publishing games, applications, mods, and assets. A game on that store does not have to be made with the Blazium engine, and the engine does not require that store. `chauffeur` is the only upload tool for Blazium Games. Docs are at [docs.blazium.games](https://docs.blazium.games).
+
+## Publish on Blazium Games
+
+Games made from this starter can be published on [Blazium Games](https://blazium.games). Docs are at [docs.blazium.games](https://docs.blazium.games). Upload builds with `chauffeur`, the `@blazium-games/cli` package. The Blazium engine and the Blazium Games store are independent: a game on the store does not have to use the engine, and the engine does not require the store.
+
+## Credits
+
+Art, sounds, and the font are CC0. See [assets/CREDITS.md](assets/CREDITS.md) for packs, authors, and files.
 
 ## Community
 
